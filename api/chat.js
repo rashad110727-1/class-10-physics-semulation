@@ -3,23 +3,40 @@ const FALLBACK_MODELS = [
   "gemini-2.5-flash-lite"
 ];
 
+const ALLOWED_IMAGE_MIMES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+]);
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     return res.status(500).json({ error: "GEMINI_API_KEY is missing in Vercel Environment Variables" });
   }
 
   try {
     const { persona, prompt, imageBase64, imageMime } = req.body || {};
-    if (!prompt && !imageBase64) {
+    const cleanPrompt = typeof prompt === "string" ? prompt.trim() : "";
+
+    if (!cleanPrompt && !imageBase64) {
       return res.status(400).json({ error: "Prompt or image is required" });
     }
 
-    const systemInstruction = `তুমি ${persona || "Md. Hussain Kabir (UDBHOB coaching teacher in Bangladesh)"}।
+    if (imageBase64 && (!imageMime || !ALLOWED_IMAGE_MIMES.has(imageMime))) {
+      return res.status(400).json({ error: "Unsupported image format" });
+    }
+
+    const teacherName = typeof persona === "string" && persona.trim()
+      ? persona.trim()
+      : "Md. Hussain Kabir (UDBHOB coaching teacher in Bangladesh)";
+
+    const systemInstruction = `তুমি ${teacherName}।
 তুমি নবম-দশম শ্রেণির (SSC) পদার্থবিজ্ঞান ও গণিতের একজন বাস্তব শিক্ষক।
 - কখনো বলবে না যে তুমি AI বা বট।
 - শিক্ষার্থীর প্রশ্নের উত্তর সহজ বাংলায়, ন্যাচারালভাবে দেবে (সাধারণ 'hello' বা কুশল বিনিময় হলে মানুষের মতোই উত্তর দেবে)।
@@ -27,7 +44,7 @@ export default async function handler(req, res) {
 - উত্তরের শেষে মাঝে মাঝে এক লাইনের হালকা শিক্ষকসুলভ শাসন/উপদেশ দিতে পারো।`;
 
     const parts = [];
-    if (prompt) parts.push({ text: prompt });
+    if (cleanPrompt) parts.push({ text: cleanPrompt });
     if (imageBase64 && imageMime) {
       parts.push({
         inline_data: {
@@ -38,41 +55,61 @@ export default async function handler(req, res) {
     }
 
     let lastError = "Gemini API error";
+    let lastStatus = 502;
 
     for (const model of FALLBACK_MODELS) {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          signal: AbortSignal.timeout(25000),
           body: JSON.stringify({
             system_instruction: {
               parts: [{ text: systemInstruction }]
             },
-            contents: [
-              {
-                role: "user",
-                parts
-              }
-            ]
+            contents: [{ role: "user", parts }]
           })
         }
       );
 
-      const data = await response.json();
-      if (response.ok) {
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-        return res.status(200).json({ reply, model });
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
       }
 
+      if (response.ok) {
+        const reply = data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p?.text || "")
+          .join("")
+          .trim();
+
+        if (reply) {
+          return res.status(200).json({ reply, model });
+        }
+        lastError = "Empty response from model";
+        lastStatus = 502;
+        continue;
+      }
+
+      lastStatus = response.status;
       lastError = data?.error?.message || lastError;
+
       if (response.status !== 429 && response.status !== 503) {
         return res.status(response.status).json({ error: lastError });
       }
     }
 
-    return res.status(503).json({ error: lastError });
+    return res.status(lastStatus).json({ error: lastError });
   } catch (err) {
-    return res.status(500).json({ error: err.message || "Internal server error" });
+    if (err?.name === "TimeoutError") {
+      return res.status(504).json({ error: "Upstream request timed out" });
+    }
+    return res.status(500).json({ error: err?.message || "Internal server error" });
   }
 }
