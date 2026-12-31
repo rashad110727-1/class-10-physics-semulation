@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UDBHOB | SSC পদার্থবিজ্ঞান ভার্চুয়াল ল্যাব</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #e9eff7;
+    --border: #d5dfec;
+    --text: #0f172a;
+    --muted: #526075;
+    --brand: #1d75e8;
+    --brand-dark: #1358b8;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #121b2e;
+    --surface-2: #1c2942;
+    --border: #2a3c5c;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --brand: #3b82f6;
+    --brand-dark: #2563eb;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; line-height: 1.15; }
+  .brand-sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .top-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .top-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px; flex: 1; }
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--brand); }
+  .chapter-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px; }
+  .sim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .sim-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--brand);
+    box-shadow: 0 14px 30px rgba(29, 117, 232, 0.14);
+  }
+  .sim-art {
+    height: 152px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .sim-art svg { width: 100%; height: 100%; display: block; }
+  .sim-ch {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sim-mode {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 0.69rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .sim-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .sim-title { font-size: 1rem; font-weight: 700; }
+  .sim-sub { font-size: 0.79rem; color: var(--muted); }
+  .sim-cta { margin-top: auto; padding-top: 10px; font-size: 0.83rem; font-weight: 700; color: var(--brand); }
+
+  #playerView { display: none; }
+  .player-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.primary:hover { background: var(--brand-dark); }
+
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .iframe-wrap { width: 100%; aspect-ratio: 16 / 9; min-height: 460px; background: #0b1120; }
+  .iframe-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .builtin-lab { display: none; padding: 20px; gap: 18px; grid-template-columns: 1.4fr 1fr; align-items: start; }
+  .builtin-lab.show { display: grid; }
+  .builtin-lab canvas { width: 100%; height: auto; border-radius: 12px; background: #0b1120; border: 1px solid var(--border); }
+  .ctrl-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ctrl-row label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl-row input[type="range"] { width: 100%; accent-color: var(--brand); }
+  .readout { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; line-height: 1.65; }
+  .player-info {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .formula { background: var(--surface-2); color: var(--brand); padding: 5px 12px; border-radius: 8px; font-family: monospace; font-weight: 700; }
+
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    margin-top: 24px;
+  }
+  @media (max-width: 860px) {
+    .builtin-lab.show { grid-template-columns: 1fr; }
+    .iframe-wrap { aspect-ratio: 4 / 3; min-height: 360px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" id="homeBrand">
+    <!-- UDBHOB Vector Logo -->
+    <svg width="42" height="42" viewBox="0 0 120 120" aria-label="UDBHOB Logo">
+      <path d="M24 38 C24 26, 42 26, 42 40 L42 64 C42 78, 56 84, 72 80 L94 74 C104 71, 108 88, 95 94 L66 102 C38 108, 24 91, 24 66 Z" fill="#1d75e8"/>
+      <path d="M62 24 C62 15, 86 15, 86 27 L86 62 L62 68 Z" fill="#1d75e8"/>
+      <path d="M69 27 L69 65 M78 27 L78 63" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M62 68 L74 82 L86 62 Z" fill="#1d75e8"/>
+    </svg>
+    <div>
+      <div class="brand-title">UDBHOB</div>
+      <div class="brand-sub">SSC পদার্থবিজ্ঞান ভার্চুয়াল ল্যাব • অধ্যায় ১–১৪</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="top-btn active" id="langBn">বাংলা</button>
+    <button class="top-btn" id="langEn">English</button>
+    <button class="top-btn" id="themeBtn">🌙 Dark</button>
+  </div>
+</header>
+
+<div class="container">
+  <section id="galleryView">
+    <div class="toolbar">
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="সিমুলেশন, টপিক বা অধ্যায় খুঁজুন (যেমন: ওহমের সূত্র, লেন্স, বল, ঘনত্ব)..." />
+        <button class="btn primary" id="resetFilterBtn">সব দেখান</button>
+      </div>
+      <div class="chapter-chips" id="chapterChips"></div>
+    </div>
+    <div class="meta-row">
+      <span id="simCount">লোড হচ্ছে...</span>
+      <span>UDBHOB Interactive Lab • ইন্টারনেট সংযোগ সক্রিয় রাখুন</span>
+    </div>
+    <div class="sim-grid" id="simGrid"></div>
+  </section>
+
+  <section id="playerView">
+    <div class="player-head">
+      <div>
+        <h2 id="pTitle" style="font-size:1.22rem;"></h2>
+        <div id="pSubtitle" style="font-size:0.85rem;color:var(--muted);"></div>
+      </div>
+      <div class="player-actions">
+        <button class="btn" id="backBtn">← সব সিমুলেশন</button>
+        <button class="btn" id="fsBtn">⛶ ফুল-স্ক্রিন</button>
+        <a class="btn primary" id="extLink" href="#" target="_blank" rel="noopener">↗ নতুন ট্যাবে খুলুন</a>
+      </div>
+    </div>
+    <div class="stage-card" id="stageCard">
+      <div class="iframe-wrap" id="iframeWrap">
+        <iframe id="simIframe" allowfullscreen allow="fullscreen"></iframe>
+      </div>
+      <div class="builtin-lab" id="builtinLab">
+        <canvas id="labCanvas" width="640" height="360"></canvas>
+        <div class="ctrl-panel" id="labControls"></div>
+      </div>
+      <div class="player-info">
+        <div id="pDesc"></div>
+        <div class="formula" id="pFormula"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  © UDBHOB Virtual Physics Lab • NCTB শ্রেণি ৯–১০ পাঠ্যক্রম • Interactive HTML5 Engine (CC BY-NC 4.0 Attribution)
+</footer>
+
+<script>
+function artSVG(kind, c1, c2) {
+  const shapes = {
+    ruler: `<rect x="42" y="68" width="216" height="26" rx="5" fill="#fff" opacity="0.92"/><path d="M62 68v12M86 68v8M110 68v12M134 68v8M158 68v12M182 68v8M206 68v12M230 68v8" stroke="#0f172a" stroke-width="2.5"/><circle cx="158" cy="112" r="14" fill="#fff" opacity="0.85"/>`,
+    vector: `<line x1="55" y1="115" x2="225" y2="42" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polygon points="236,37 205,40 220,62" fill="#fff"/><line x1="55" y1="115" x2="225" y2="115" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0.7"/>`,
+    collision: `<circle cx="95" cy="82" r="30" fill="#fff" opacity="0.92"/><circle cx="198" cy="82" r="22" fill="#fff" opacity="0.72"/><path d="M128 82h42" stroke="#fff" stroke-width="4" stroke-dasharray="5 5"/>`,
+    energy: `<path d="M40 120 Q150 24 260 112" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="64" r="14" fill="#fff"/>`,
+    fluid: `<rect x="52" y="54" width="196" height="76" rx="12" fill="#fff" opacity="0.22"/><path d="M52 76 Q100 66 150 76 T248 76 L248 130 L52 130 Z" fill="#fff" opacity="0.45"/><rect x="128" y="42" width="44" height="44" rx="8" fill="#fff"/>`,
+    wave: `<path d="M35 82 Q68 26 102 82 T169 82 T236 82 T285 82" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>`,
+    optics: `<ellipse cx="150" cy="82" rx="14" ry="54" fill="#fff" opacity="0.32" stroke="#fff" stroke-width="3"/><line x1="30" y1="82" x2="270" y2="82" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/><line x1="55" y1="54" x2="245" y2="108" stroke="#fff" stroke-width="4"/>`,
+    field: `<circle cx="105" cy="82" r="22" fill="#fff" opacity="0.9"/><circle cx="195" cy="82" r="22" fill="#fff" opacity="0.55"/><path d="M127 82h46" stroke="#fff" stroke-width="4"/>`,
+    circuit: `<rect x="58" y="42" width="184" height="80" rx="10" fill="none" stroke="#fff" stroke-width="5"/><circle cx="150" cy="42" r="14" fill="#fff"/><path d="M98 72v20M108 66v32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    magnet: `<path d="M72 46h46v24H96v24h22v24H72z" fill="#fff" opacity="0.9"/><rect x="164" y="54" width="68" height="54" rx="10" fill="none" stroke="#fff" stroke-width="5"/>`,
+    atom: `<ellipse cx="150" cy="82" rx="76" ry="26" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-24 150 82)"/><ellipse cx="150" cy="82" rx="76" ry="26" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(24 150 82)"/><circle cx="150" cy="82" r="14" fill="#fff"/>`,
+    ecg: `<polyline points="30,90 80,90 102,72 118,116 138,26 158,132 176,82 204,82 270,82" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`
+  };
+  return `<svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="g_${kind}_${c1.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="300" height="160" fill="url(#g_${kind}_${c1.slice(1)})"/>
+    <circle cx="255" cy="24" r="58" fill="#fff" opacity="0.08"/>
+    ${shapes[kind] || shapes.wave}
+  </svg>`;
+}
+
+const SIMS = [
+  { id: "vernier", ch: 1, title: "ভার্নিয়ার স্লাইড ক্যালিপার্স", en: "Vernier Calipers", art: artSVG("ruler","#0f766e","#1e3a8a"), type: "builtin", formula: "d = M + (V × VC) | V = πr²h", desc: "মূল স্কেল ও ভার্নিয়ার সমপাতন বদলে ব্যাস ও আয়তন নির্ণয় করুন।" },
+  { id: "screw", ch: 1, title: "স্ক্রু গজ ও ন্যূনাঙ্ক", en: "Screw Gauge", art: artSVG("ruler","#312e81","#0284c7"), type: "builtin", formula: "D = L + (C × LC) | A = ¼πD²", desc: "রৈখিক ও বৃত্তাকার স্কেল পাঠ বদলে সরু তারের ব্যাস মাপুন।" },
+  { id: "forces-and-motion-basics", ch: 2, title: "বল এবং গতি: প্রাথমিক ধারণা", en: "Forces & Motion: Basics", art: artSVG("vector","#ea580c","#9a3412"), type: "phet", slug: "forces-and-motion-basics", formula: "v = u + at | s = ut + ½at²", desc: "লব্ধি বল, ঘর্ষণ ও গতির সম্পর্ক পরীক্ষা করুন।" },
+  { id: "vector-addition", ch: 2, title: "ভেক্টর যোগ ও উপাংশ", en: "Vector Addition", art: artSVG("vector","#0369a1","#1e1b4b"), type: "phet", slug: "vector-addition", formula: "R = √(A² + B² + 2AB cosθ)", desc: "ভেক্টর টেনে লব্ধি ভেক্টরের মান ও দিক দেখুন।" },
+  { id: "collision-lab", ch: 3, title: "সংঘর্ষ ও ভরবেগ ল্যাব", en: "Collision Lab", art: artSVG("collision","#b91c1c","#450a0a"), type: "phet", slug: "collision-lab", formula: "m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂", desc: "স্থিতিস্থাপক ও অস্থিতিস্থাপক সংঘর্ষে ভরবেগ যাচাই করুন।" },
+  { id: "gravity-force-lab", ch: 3, title: "মহাকর্ষ বল ল্যাব", en: "Gravity Force Lab", art: artSVG("collision","#4338ca","#0f172a"), type: "phet", slug: "gravity-force-lab", formula: "F = G(m₁m₂)/r²", desc: "ভর ও দূরত্ব বদলে মহাকর্ষ বলের পরিবর্তন মাপুন।" },
+  { id: "energy-skate-park", ch: 4, title: "এনার্জি স্কেট পার্ক", en: "Energy Skate Park", art: artSVG("energy","#15803d","#052e16"), type: "phet", slug: "energy-skate-park", formula: "Ep = mgh | Ek = ½mv²", desc: "গতিশক্তি ও বিভবশক্তির রূপান্তর রিয়েল-টাইমে দেখুন।" },
+  { id: "energy-forms-and-changes", ch: 4, title: "শক্তির রূপ ও পরিবর্তন", en: "Energy Forms & Changes", art: artSVG("circuit","#ca8a04","#422006"), type: "phet", slug: "energy-forms-and-changes", formula: "P = W/t", desc: "তাপ, যান্ত্রিক ও তড়িৎ শক্তির প্রবাহ তৈরি করুন।" },
+  { id: "states-of-matter", ch: 5, title: "পদার্থের অবস্থা ও চাপ", en: "States of Matter", art: artSVG("fluid","#0284c7","#0c4a6e"), type: "phet", slug: "states-of-matter", formula: "PV = nRT", desc: "তাপ ও চাপে কঠিন, তরল ও গ্যাসের আচরণ দেখুন।" },
+  { id: "density", ch: 5, title: "ঘনত্ব (Density)", en: "Density", art: artSVG("fluid","#92400e","#451a03"), type: "phet", slug: "density", formula: "ρ = m / V", desc: "ভাসন ও নিমজ্জনের শর্ত হাতে-কলমে যাচাই করুন।" },
+  { id: "buoyancy", ch: 5, title: "প্লবতা ও আর্কিমিডিস", en: "Buoyancy", art: artSVG("fluid","#0d9488","#134e4a"), type: "phet", slug: "buoyancy", formula: "Fb = Vρg", desc: "পানিতে বস্তুর আপাত ওজন ও প্লবতা বল মাপুন।" },
+  { id: "under-pressure", ch: 5, title: "তরলের চাপ", en: "Under Pressure", art: artSVG("fluid","#1d4ed8","#172554"), type: "phet", slug: "under-pressure", formula: "P = hρg", desc: "গভীরতা ও ঘনত্ব বদলে চাপের মান দেখুন।" },
+  { id: "hookes-law", ch: 5, title: "হুকের সূত্র", en: "Hooke's Law", art: artSVG("wave","#7e22ce","#3b0764"), type: "phet", slug: "hookes-law", formula: "F = kx", desc: "স্প্রিং ধ্রুবক ও বল বদলে প্রসারণ মাপুন।" },
+  { id: "heat-energy", ch: 6, title: "তাপ সঞ্চালন ও তাপমাত্রা", en: "Thermal Energy", art: artSVG("circuit","#dc2626","#450a0a"), type: "phet", slug: "energy-forms-and-changes", formula: "Q = msΔθ", desc: "বিভিন্ন পদার্থে তাপের প্রবাহ ও ভারসাম্য দেখুন।" },
+  { id: "wave-on-a-string", ch: 7, title: "তারে তরঙ্গ", en: "Wave on a String", art: artSVG("wave","#0891b2","#164e63"), type: "phet", slug: "wave-on-a-string", formula: "v = fλ", desc: "কম্পাঙ্ক, বিস্তার ও টান বদলে তরঙ্গ দেখুন।" },
+  { id: "sound-waves", ch: 7, title: "শব্দ তরঙ্গ", en: "Sound Waves", art: artSVG("wave","#6d28d9","#2e1065"), type: "phet", slug: "sound-waves", formula: "2d = vt", desc: "শব্দ তরঙ্গের কম্পন ও প্রসারণ পরীক্ষা করুন।" },
+  { id: "pendulum-lab", ch: 7, title: "সরল দোলক", en: "Pendulum Lab", art: artSVG("energy","#047857","#022c22"), type: "phet", slug: "pendulum-lab", formula: "T = 2π√(l/g)", desc: "দৈর্ঘ্য ও অভিকর্ষ বদলে দোলনকাল মাপুন।" },
+  { id: "wave-interference", ch: 7, title: "তরঙ্গ ব্যতিচার", en: "Wave Interference", art: artSVG("wave","#1d4ed8","#0f172a"), type: "phet", slug: "wave-interference", formula: "v = fλ", desc: "দুটি উৎসের তরঙ্গের ব্যতিচার প্যাটার্ন দেখুন।" },
+  { id: "geometric-optics", ch: 8, title: "জ্যামিতিক আলোক বিজ্ঞান", en: "Geometric Optics", art: artSVG("optics","#0284c7","#1e3a8a"), type: "phet", slug: "geometric-optics", formula: "1/f = 1/u + 1/v", desc: "দর্পণ ও লেন্সে রশ্মিচিত্র ও প্রতিবিম্ব দেখুন।" },
+  { id: "bending-light", ch: 9, title: "আলোর প্রতিসরণ ও প্রিজম", en: "Bending Light", art: artSVG("optics","#be185d","#4c0519"), type: "phet", slug: "bending-light", formula: "n₁ sin i = n₂ sin r", desc: "স্নেলের সূত্র, সংকট কোণ ও প্রিজম পরীক্ষা করুন।" },
+  { id: "balloons-static", ch: 10, title: "বেলুন ও স্থির বিদ্যুৎ", en: "Balloons & Static", art: artSVG("field","#d97706","#451a03"), type: "phet", slug: "balloons-and-static-electricity", formula: "Q = ±ne", desc: "আধানের স্থানান্তর ও আকর্ষণ-বিকর্ষণ দেখুন।" },
+  { id: "coulombs-law", ch: 10, title: "কুলম্বের সূত্র", en: "Coulomb's Law", art: artSVG("field","#dc2626","#450a0a"), type: "phet", slug: "coulombs-law", formula: "F = k(q₁q₂)/r²", desc: "আধান ও দূরত্ব বদলে বৈদ্যুতিক বল মাপুন।" },
+  { id: "charges-and-fields", ch: 10, title: "আধান ও তড়িৎ ক্ষেত্র", en: "Charges & Fields", art: artSVG("field","#4f46e5","#1e1b4b"), type: "phet", slug: "charges-and-fields", formula: "E = F/q", desc: "তড়িৎ বলরেখা ও বিভব সেন্সর দিয়ে মাপুন।" },
+  { id: "capacitor-lab-basics", ch: 10, title: "ধারক ও ধারকত্ব ল্যাব", en: "Capacitor Lab", art: artSVG("circuit","#059669","#064e3b"), type: "phet", slug: "capacitor-lab-basics", formula: "C = Q/V", desc: "ধারকত্ব ও সঞ্চিত শক্তি পরীক্ষা করুন।" },
+  { id: "ohms-law", ch: 11, title: "ওহমের সূত্র", en: "Ohm's Law", art: artSVG("circuit","#d97706","#1e293b"), type: "phet", slug: "ohms-law", formula: "V = IR", desc: "ভোল্টেজ ও রোধ বদলে তড়িৎ প্রবাহ দেখুন।" },
+  { id: "resistance-in-a-wire", ch: 11, title: "তারের রোধ", en: "Resistance in a Wire", art: artSVG("circuit","#ea580c","#1e293b"), type: "phet", slug: "resistance-in-a-wire", formula: "R = ρ(L/A)", desc: "দৈর্ঘ্য ও প্রস্থচ্ছেদে রোধের পরিবর্তন দেখুন।" },
+  { id: "circuit-dc", ch: 11, title: "ডিসি বর্তনী নির্মাণ কিট", en: "Circuit Kit: DC", art: artSVG("circuit","#1d75e8","#0f172a"), type: "phet", slug: "circuit-construction-kit-dc", formula: "Rs = R₁+R₂", desc: "ব্যাটারি, বাল্ব ও মিটার দিয়ে বর্তনী বানান।" },
+  { id: "circuit-dc-lab", ch: 11, title: "ভার্চুয়াল সার্কিট ল্যাব", en: "DC Virtual Lab", art: artSVG("circuit","#0e7490","#0f172a"), type: "phet", slug: "circuit-construction-kit-dc-virtual-lab", formula: "P = VI", desc: "শ্রেণি ও সমান্তরাল বর্তনী যাচাই করুন।" },
+  { id: "faradays-em-lab", ch: 12, title: "ফ্যারাডের ইলেকট্রোম্যাগনেটিক ল্যাব", en: "Faraday's EM Lab", art: artSVG("magnet","#b91c1c","#1e1b4b"), type: "phet", slug: "faradays-electromagnetic-lab", formula: "Vs/Vp = Ns/Np", desc: "চুম্বক, কয়েল, ট্রান্সফরমার ও জেনারেটর দেখুন।" },
+  { id: "faradays-law", ch: 12, title: "ফ্যারাডের আবেশ সূত্র", en: "Faraday's Law", art: artSVG("magnet","#7c3aed","#1e1b4b"), type: "phet", slug: "faradays-law", formula: "ε = −N(ΔΦ/Δt)", desc: "আবিষ্ট ভোল্টেজ ও প্রবাহ পরীক্ষা করুন।" },
+  { id: "magnets-em", ch: 12, title: "চুম্বক ও তড়িৎচুম্বক", en: "Magnets & Electromagnets", art: artSVG("magnet","#0f766e","#0f172a"), type: "phet", slug: "magnets-and-electromagnets", formula: "F = BIL sinθ", desc: "চুম্বকক্ষেত্র ও কম্পাসের দিক দেখুন।" },
+  { id: "build-an-atom", ch: 13, title: "একটি পরমাণু গঠন করো", en: "Build an Atom", art: artSVG("atom","#2563eb","#0f172a"), type: "phet", slug: "build-an-atom", formula: "A = Z + N", desc: "প্রোটন, নিউট্রন ও ইলেকট্রনে পরমাণু বানান।" },
+  { id: "build-a-nucleus", ch: 13, title: "একটি নিউক্লিয়াস গঠন করি", en: "Build a Nucleus", art: artSVG("atom","#9333ea","#1e1b4b"), type: "phet", slug: "build-a-nucleus", formula: "E = mc²", desc: "স্থিতিশীল ও তেজস্ক্রিয় নিউক্লিয়াস দেখুন।" },
+  { id: "alpha-decay", ch: 13, title: "আলফা ক্ষয় ও অর্ধায়ু", en: "Alpha Decay", art: artSVG("atom","#e11d48","#4c0519"), type: "phet", slug: "alpha-decay", formula: "N/N₀ = (½)^(t/T½)", desc: "তেজস্ক্রিয় ক্ষয় ও অর্ধায়ু পরীক্ষা করুন।" },
+  { id: "quantum-wave", ch: 13, title: "কোয়ান্টাম তরঙ্গ ব্যতিচার", en: "Quantum Wave Interference", art: artSVG("atom","#4338ca","#090d16"), type: "phet", slug: "quantum-wave-interference", formula: "λ = h / p", desc: "তরঙ্গ-কণা দ্বৈততা পর্যবেক্ষণ করুন।" },
+  { id: "ecg-lab", ch: 14, title: "লাইভ ইসিজি (ECG) মনিটর", en: "Live ECG Monitor", art: artSVG("ecg","#15803d","#052e16"), type: "builtin", formula: "BPM = 60 / T", desc: "লাইভ ECG গ্রাফ ও হৃৎস্পন্দনের হার দেখুন।" },
+  { id: "ultra-lab", ch: 14, title: "আল্ট্রাসনোগ্রাফি গাইড", en: "Ultrasonography Lab", art: artSVG("ecg","#0369a1","#082f49"), type: "builtin", formula: "d = (v × t) / 2", desc: "প্রতিধ্বনির সময় থেকে গভীরতা নির্ণয় করুন।" }
+];
+
+const CHAPTER_NAMES = [
+  "সব", "১. পরিমাপ", "২. গতি", "৩. বল", "৪. কাজ-শক্তি", "৫. চাপ ও পদার্থ",
+  "৬. তাপ", "৭. তরঙ্গ ও শব্দ", "৮. প্রতিফলন", "৯. প্রতিসরণ", "১০. স্থির বিদ্যুৎ",
+  "১১. চল বিদ্যুৎ", "১২. চৌম্বক ক্রিয়া", "১৩. আধুনিক ও ইলেকট্রনিক্স", "১৪. জীবন বাঁচাতে"
+];
+
+let selectedCh = 0, lang = "bn", activeSim = null, animId = null;
+
+const chipsEl = document.getElementById("chapterChips");
+CHAPTER_NAMES.forEach((name, idx) => {
+  const b = document.createElement("button");
+  b.className = "chip" + (idx === 0 ? " active" : "");
+  b.textContent = name;
+  b.onclick = () => {
+    selectedCh = idx;
+    document.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("active", i === idx));
+    renderGrid();
+  };
+  chipsEl.appendChild(b);
+});
+
+document.getElementById("searchInput").oninput = renderGrid;
+document.getElementById("resetFilterBtn").onclick = () => {
+  document.getElementById("searchInput").value = "";
+  selectedCh = 0;
+  document.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("active", i === 0));
+  renderGrid();
+};
+
+function setLang(l) {
+  lang = l;
+  document.getElementById("langBn").classList.toggle("active", l === "bn");
+  document.getElementById("langEn").classList.toggle("active", l === "en");
+  if (activeSim && activeSim.type === "phet") loadPhetIframe(activeSim);
+}
+document.getElementById("langBn").onclick = () => setLang("bn");
+document.getElementById("langEn").onclick = () => setLang("en");
+
+document.getElementById("themeBtn").onclick = () => {
+  const html = document.documentElement;
+  const dark = html.getAttribute("data-theme") === "dark";
+  html.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("themeBtn").textContent = dark ? "🌙 Dark" : "☀ Light";
+};
+
+document.getElementById("homeBrand").onclick = showGallery;
+document.getElementById("backBtn").onclick = showGallery;
+document.getElementById("fsBtn").onclick = () => {
+  const el = document.getElementById("stageCard");
+  if (!document.fullscreenElement) el.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+function renderGrid() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const filtered = SIMS.filter((s) => {
+    const chOk = selectedCh === 0 || s.ch === selectedCh;
+    const qOk = !q || s.title.toLowerCase().includes(q) || s.en.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+    return chOk && qOk;
+  });
+  document.getElementById("simCount").textContent = `মোট ${filtered.length}টি সিমুলেশন`;
+  const grid = document.getElementById("simGrid");
+  grid.innerHTML = "";
+  filtered.forEach((s) => {
+    const card = document.createElement("div");
+    card.className = "sim-card";
+    card.innerHTML = `
+      <div class="sim-art">
+        ${s.art}
+        <span class="sim-ch">অধ্যায় ${s.ch}</span>
+        <span class="sim-mode">${s.type === "phet" ? "Interactive Lab" : "UDBHOB Lab"}</span>
+      </div>
+      <div class="sim-body">
+        <div class="sim-title">${s.title}</div>
+        <div class="sim-sub">${s.en}</div>
+        <div class="sim-cta">▶ সিমুলেশন খুলুন</div>
+      </div>`;
+    card.onclick = () => openSim(s);
+    grid.appendChild(card);
+  });
+}
+
+function stopAnim() { if (animId) cancelAnimationFrame(animId); animId = null; }
+function showGallery() {
+  stopAnim();
+  activeSim = null;
+  document.getElementById("simIframe").src = "about:blank";
+  document.getElementById("playerView").style.display = "none";
+  document.getElementById("galleryView").style.display = "block";
+}
+function loadPhetIframe(sim) {
+  const url = `https://phet.colorado.edu/sims/html/${sim.slug}/latest/${sim.slug}_all.html?locale=${lang}`;
+  document.getElementById("simIframe").src = url;
+  document.getElementById("extLink").href = url;
+}
+function openSim(sim) {
+  stopAnim();
+  activeSim = sim;
+  document.getElementById("galleryView").style.display = "none";
+  document.getElementById("playerView").style.display = "block";
+  document.getElementById("pTitle").textContent = sim.title;
+  document.getElementById("pSubtitle").textContent = `অধ্যায় ${sim.ch} • ${sim.en}`;
+  document.getElementById("pDesc").textContent = sim.desc;
+  document.getElementById("pFormula").textContent = sim.formula;
+  const iframeWrap = document.getElementById("iframeWrap");
+  const builtin = document.getElementById("builtinLab");
+  const extLink = document.getElementById("extLink");
+  if (sim.type === "phet") {
+    builtin.classList.remove("show");
+    iframeWrap.style.display = "block";
+    extLink.style.display = "inline-flex";
+    loadPhetIframe(sim);
+  } else {
+    iframeWrap.style.display = "none";
+    document.getElementById("simIframe").src = "about:blank";
+    extLink.style.display = "none";
+    builtin.classList.add("show");
+    runBuiltin(sim.id);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function runBuiltin(id) {
+  const canvas = document.getElementById("labCanvas");
+  const ctx = canvas.getContext("2d");
+  const ctrl = document.getElementById("labControls");
+  let dragging = false;
+
+  const clr = () => {
+    ctx.fillStyle = "#0b1120";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  };
+
+  canvas.onmousedown = null;
+  canvas.onmousemove = null;
+  window.onmouseup = null;
+
+  if (id === "vernier") {
+    let M = 2.4, V = 6, h = 5;
+    ctrl.innerHTML = `
+      <div class="ctrl-row"><label>মূল স্কেল (M) <span id="vM">${M.toFixed(1)} cm</span></label><input type="range" id="sM" min="0" max="8" step="0.1" value="${M}"></div>
+      <div class="ctrl-row"><label>ভার্নিয়ার (V) <span id="vV">${V}</span></label><input type="range" id="sV" min="0" max="9" step="1" value="${V}"></div>
+      <div class="ctrl-row"><label>উচ্চতা (h) <span id="vH">${h.toFixed(1)} cm</span></label><input type="range" id="sH" min="1" max="15" step="0.5" value="${h}"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="vZero">Zero Check</button>
+        <button class="btn" id="vRand">নতুন সিলিন্ডার</button>
+      </div>
+      <div class="readout" id="vOut"></div>`;
+
+    const syncUI = () => {
+      sM.value = M; sV.value = V; sH.value = h;
+      vM.textContent = `${M.toFixed(1)} cm`;
+      vV.textContent = V;
+      vH.textContent = `${h.toFixed(1)} cm`;
+    };
+
+    const draw = () => {
+      clr();
+      const d = M + V * 0.01;
+      const r = d / 2;
+      const vol = Math.PI * r * r * h;
+      const jx = 65 + d * 64;
+
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(45, 110, 550, 54);
+      for (let i = 0; i <= 80; i++) {
+        const x = 65 + i * 6.4;
+        const len = i % 10 === 0 ? 24 : (i % 5 === 0 ? 16 : 9);
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath(); ctx.moveTo(x, 110); ctx.lineTo(x, 110 + len); ctx.stroke();
+        if (i % 10 === 0) {
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "12px sans-serif";
+          ctx.fillText(i / 10, x - 4, 152);
+        }
+      }
+
+      // Fixed & movable jaws
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(45, 164, 20, 102);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(jx, 164, 20, 102);
+
+      // Vernier scale
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(jx, 78, 92, 32);
+      for (let v = 0; v < 10; v++) {
+        const vx = jx + v * 5.76;
+        const hit = v === V;
+        ctx.strokeStyle = hit ? "#facc15" : "#fff";
+        ctx.lineWidth = hit ? 2.5 : 1.2;
+        ctx.beginPath(); ctx.moveTo(vx, 110); ctx.lineTo(vx, 94); ctx.stroke();
+      }
+      ctx.lineWidth = 1;
+
+      // Cylinder between jaws
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(65, 186, Math.max(2, jx - 65), 56);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("টিপ: নীল জ (Jaw) ড্র্যাগ করেও মাপ বদলাতে পারেন", 65, 332);
+
+      document.getElementById("vOut").innerHTML =
+        `VC = <b>0.01 cm</b> | ব্যাস (d) = <b>${d.toFixed(2)} cm</b><br>` +
+        `ব্যাসার্ধ (r) = <b>${r.toFixed(3)} cm</b> | আয়তন = <b>${vol.toFixed(2)} cm³</b>`;
+    };
+
+    const updateFromX = (clientX) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * canvas.width;
+      const d = Math.max(0, Math.min(8.09, (x - 65) / 64));
+      M = Math.floor(d * 10) / 10;
+      V = Math.min(9, Math.round((d - M) / 0.01));
+      syncUI(); draw();
+    };
+
+    canvas.onmousedown = e => { dragging = true; updateFromX(e.clientX); };
+    canvas.onmousemove = e => { if (dragging) updateFromX(e.clientX); };
+    window.onmouseup = () => { dragging = false; };
+
+    sM.oninput = e => { M = +e.target.value; syncUI(); draw(); };
+    sV.oninput = e => { V = +e.target.value; syncUI(); draw(); };
+    sH.oninput = e => { h = +e.target.value; syncUI(); draw(); };
+    vZero.onclick = () => { M = 0; V = 0; syncUI(); draw(); };
+    vRand.onclick = () => {
+      M = +(Math.random() * 6 + 0.5).toFixed(1);
+      V = Math.floor(Math.random() * 10);
+      h = +(Math.random() * 10 + 2).toFixed(1);
+      syncUI(); draw();
+    };
+    draw();
+  } else if (id === "screw") {
+    let L = 2, C = 42;
+    ctrl.innerHTML = `
+      <div class="ctrl-row"><label>রৈখিক স্কেল (L) <span id="sLv">${L.toFixed(1)} mm</span></label><input type="range" id="sL" min="0" max="10" step="0.5" value="${L}"></div>
+      <div class="ctrl-row"><label>বৃত্তাকার স্কেল (C) <span id="sCv">${C}</span></label><input type="range" id="sC" min="0" max="99" step="1" value="${C}"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="scZero">Zero Check</button>
+        <button class="btn" id="scRand">নতুন তার</button>
+      </div>
+      <div class="readout" id="scOut"></div>`;
+
+    const syncUI = () => {
+      sL.value = L; sC.value = C;
+      sLv.textContent = `${L.toFixed(1)} mm`;
+      sCv.textContent = C;
+    };
+
+    const draw = () => {
+      clr();
+      const D = L + C * 0.01;
+      const A = (Math.PI * D * D) / 4;
+      const wireH = Math.max(10, Math.min(130, D * 12));
+      const spindleX = 245 + D * 10;
+
+      // Anvil & frame
+      ctx.fillStyle = "#475569"; ctx.fillRect(75, 130, 170, 88);
+      ctx.fillStyle = "#f59e0b"; ctx.fillRect(140, 174 - wireH / 2, 105, wireH);
+
+      // Spindle & thimble
+      ctx.fillStyle = "#334155"; ctx.fillRect(spindleX, 152, 155, 44);
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(spindleX + 145, 102, 92, 144);
+
+      // Datum line & circular divisions
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(245, 174); ctx.lineTo(spindleX + 237, 174); ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#0b1120"; ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`C = ${C}`, spindleX + 162, 179);
+
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "12px sans-serif";
+      ctx.fillText("টিপ: থিম্বল (নীল অংশ) ড্র্যাগ করে ঘোরান", 75, 332);
+
+      document.getElementById("scOut").innerHTML =
+        `LC = <b>0.01 mm</b> | ব্যাস (D) = <b>${D.toFixed(2)} mm</b><br>` +
+        `ক্ষেত্রফল (¼πD²) = <b>${A.toFixed(3)} mm²</b>`;
+    };
+
+    const updateFromX = (clientX) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * canvas.width;
+      const D = Math.max(0, Math.min(10.99, (x - 240) / 22));
+      L = Math.min(10, Math.floor(D * 2) / 2);
+      C = Math.max(0, Math.min(99, Math.round((D - L) / 0.01)));
+      syncUI(); draw();
+    };
+
+    canvas.onmousedown = e => { dragging = true; updateFromX(e.clientX); };
+    canvas.onmousemove = e => { if (dragging) updateFromX(e.clientX); };
+    window.onmouseup = () => { dragging = false; };
+
+    sL.oninput = e => { L = +e.target.value; syncUI(); draw(); };
+    sC.oninput = e => { C = +e.target.value; syncUI(); draw(); };
+    scZero.onclick = () => { L = 0; C = 0; syncUI(); draw(); };
+    scRand.onclick = () => {
+      L = +(Math.floor(Math.random() * 12) * 0.5).toFixed(1);
+      C = Math.floor(Math.random() * 100);
+      syncUI(); draw();
+    };
+    draw();
+  } else if (id === "ecg-lab") {
+    let T = 0.75, ph = 0, paused = false;
+    ctrl.innerHTML = `
+      <div class="ctrl-row"><label>ব্যবধান (T) <span id="tEv">${T.toFixed(2)} s</span></label><input type="range" id="sTe" min="0.4" max="1.5" step="0.05" value="${T}"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="ecgToggle">Pause</button>
+        <button class="btn" id="ecgNormal">Normal</button>
+        <button class="btn" id="ecgFast">Tachycardia</button>
+        <button class="btn" id="ecgSlow">Bradycardia</button>
+      </div>
+      <div class="readout" id="ecOut"></div>`;
+
+    const setT = (val) => {
+      T = val;
+      sTe.value = val;
+      tEv.textContent = `${val.toFixed(2)} s`;
+    };
+
+    const ecgY = p => {
+      const t = p % 1;
+      if (t > 0.14 && t < 0.22) return -16 * Math.sin(((t - 0.14) / 0.08) * Math.PI);
+      if (t > 0.30 && t < 0.33) return 20;
+      if (t >= 0.33 && t < 0.37) return -115 * Math.sin(((t - 0.33) / 0.04) * Math.PI);
+      if (t >= 0.37 && t < 0.40) return 36;
+      if (t > 0.54 && t < 0.68) return -26 * Math.sin(((t - 0.54) / 0.14) * Math.PI);
+      return 0;
+    };
+
+    const loop = () => {
+      clr();
+      ctx.strokeStyle = "rgba(34,197,94,0.14)";
+      for (let x = 0; x < 640; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 360); ctx.stroke(); }
+      for (let y = 0; y < 360; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(640, y); ctx.stroke(); }
+
+      ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3; ctx.beginPath();
+      for (let x = 0; x <= 640; x += 2) {
+        const y = 205 + ecgY(x / (260 * T) + ph);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.lineWidth = 1;
+
+      const bpm = 60 / T;
+      const status = bpm < 60 ? "Bradycardia (ধীর)" : (bpm > 100 ? "Tachycardia (দ্রুত)" : "Normal (স্বাভাবিক)");
+      ctx.fillStyle = "#22c55e"; ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`HR: ${bpm.toFixed(0)} BPM`, 22, 42);
+      document.getElementById("ecOut").innerHTML = `হার: <b>${bpm.toFixed(1)} BPM</b><br>অবস্থা: <b>${status}</b>`;
+
+      if (!paused) ph += 0.008 / T;
+      animId = requestAnimationFrame(loop);
+    };
+
+    sTe.oninput = e => setT(+e.target.value);
+    ecgToggle.onclick = () => {
+      paused = !paused;
+      ecgToggle.textContent = paused ? "Resume" : "Pause";
+    };
+    ecgNormal.onclick = () => setT(0.8);
+    ecgFast.onclick = () => setT(0.5);
+    ecgSlow.onclick = () => setT(1.25);
+    loop();
+  } else {
+    let tMs = 0.08, pulse = 0;
+    ctrl.innerHTML = `
+      <div class="ctrl-row"><label>প্রতিধ্বনি সময় (t) <span id="uTv">${tMs.toFixed(2)} ms</span></label><input type="range" id="sUt" min="0.02" max="0.25" step="0.01" value="${tMs}"></div>
+      <div class="readout" id="uOut"></div>`;
+
+    const loop = () => {
+      clr();
+      const dCm = ((1540 * (tMs / 1000)) / 2) * 100;
+      const targetY = Math.min(285, 96 + dCm * 9.5);
+
+      // Tissue layers
+      ctx.fillStyle = "rgba(14,165,233,0.16)"; ctx.fillRect(90, 74, 460, 75);
+      ctx.fillStyle = "rgba(245,158,11,0.16)"; ctx.fillRect(90, 149, 460, 165);
+
+      // Probe
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(265, 38, 110, 36);
+      ctx.fillStyle = "#0b1120"; ctx.font = "bold 13px sans-serif"; ctx.fillText("প্রোব", 304, 61);
+
+      // Animated echo wave
+      const travel = (pulse % 1) * (targetY - 74);
+      const waveY = pulse % 1 < 0.5 ? 74 + travel * 2 : targetY - (pulse % 1 - 0.5) * (targetY - 74) * 2;
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(230, waveY); ctx.lineTo(410, waveY); ctx.stroke();
+      ctx.lineWidth = 1;
+
+      // Target organ
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.arc(320, targetY, 22, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#bae6fd"; ctx.font = "bold 15px sans-serif";
+      ctx.fillText(`গভীরতা: ${dCm.toFixed(2)} cm`, 235, 342);
+      document.getElementById("uOut").innerHTML =
+        `বেগ: <b>1540 m/s</b> | গভীরতা: <b>${dCm.toFixed(2)} cm</b><br>নোট: আল্ট্রাসাউন্ড ও MRI আয়নায়নমুক্ত`;
+
+      pulse += 0.015;
+      animId = requestAnimationFrame(loop);
+    };
+
+    sUt.oninput = e => { tMs = +e.target.value; uTv.textContent = `${tMs.toFixed(2)} ms`; };
+    loop();
+  }
+}
+
+renderGrid();
+</script>
+</body>
+</html>
