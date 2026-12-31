@@ -50,7 +50,7 @@
     top: 0;
     z-index: 50;
   }
-  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; flex-shrink: 0; }
   .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; line-height: 1.15; }
   .brand-sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
   .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -248,44 +248,9 @@
   }
 </style>
 </head>
-<!-- UDBHOB Ask Teacher Widget -->
-<div id="udbhobDoubtFab" style="position:fixed;right:20px;bottom:20px;z-index:999;background:#1d75e8;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(29,117,232,.35);">
-  শিক্ষককে প্রশ্ন করুন
-</div>
-
-<div id="udbhobDoubtModal" style="display:none;position:fixed;right:20px;bottom:76px;width:min(400px,calc(100vw - 32px));max-height:78vh;overflow:auto;z-index:1000;background:#121b2e;color:#f1f5f9;border:1px solid #2a3c5c;border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong>UDBHOB শিক্ষক ডেস্ক</strong>
-    <button id="closeDoubtModal" style="background:none;border:0;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
-  </div>
-
-  <label style="font-size:12px;color:#94a3b8;">শিক্ষক নির্বাচন করুন</label>
-  <select id="teacherSelect" style="width:100%;padding:8px 10px;margin:4px 0 10px;border-radius:10px;border:1px solid #2a3c5c;background:#0b1120;color:#f1f5f9;">
-    <option value="Md. Hussain Kabir">Md. Hussain Kabir (Physics & Math)</option>
-    <option value="Khair Uzzaman">Khair Uzzaman (Physics)</option>
-    <option value="Saif Hossain Rifat">Saif Hossain Rifat (Physics)</option>
-  </select>
-
-  <textarea id="doubtInput" rows="3" placeholder="প্রশ্ন লিখুন অথবা নিচে অঙ্কের ছবি/ফাইল দিন..." style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a3c5c;background:#0b1120;color:#f1f5f9;resize:vertical;"></textarea>
-
-  <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <label for="doubtFileInput" style="padding:7px 11px;border-radius:9px;border:1px dashed #38bdf8;background:#0b1120;color:#38bdf8;font-size:12px;font-weight:700;cursor:pointer;">
-      📎 ছবি / ফাইল যোগ করুন
-    </label>
-    <input type="file" id="doubtFileInput" accept="image/*,.pdf,.txt" style="display:none;" />
-    <span id="doubtFilePreview" style="font-size:12px;color:#cbd5e1;"></span>
-  </div>
-
-  <div style="display:flex;gap:8px;margin-top:10px;">
-    <button id="sendDoubtBtn" style="flex:1;padding:9px 12px;border-radius:10px;border:0;background:#1d75e8;color:#fff;font-weight:700;cursor:pointer;">পাঠিয়ে দিন</button>
-    <button id="notifyPermBtn" style="padding:9px 10px;border-radius:10px;border:1px solid #2a3c5c;background:#1c2942;color:#e2e8f0;font-size:12px;cursor:pointer;">Popup অন</button>
-  </div>
-
-  <div id="doubtThread" style="margin-top:14px;display:flex;flex-direction:column;gap:10px;"></div>
-</div>
-
-<script src="teacher-doubt.js"></script>
-
+<body>
+<header>
+  <div class="brand" id="homeBrand">
     <!-- UDBHOB Vector Logo -->
     <svg width="42" height="42" viewBox="0 0 120 120" aria-label="UDBHOB Logo">
       <path d="M24 38 C24 26, 42 26, 42 40 L42 64 C42 78, 56 84, 72 80 L94 74 C104 71, 108 88, 95 94 L66 102 C38 108, 24 91, 24 66 Z" fill="#1d75e8"/>
@@ -353,8 +318,47 @@
   © UDBHOB Virtual Physics Lab • NCTB শ্রেণি ৯–১০ পাঠ্যক্রম • Interactive HTML5 Engine (CC BY-NC 4.0 Attribution)
 </footer>
 
+<!-- UDBHOB Ask Teacher Widget -->
+<button id="udbhobDoubtFab" type="button" style="position:fixed;right:20px;bottom:20px;z-index:999;background:#1d75e8;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(29,117,232,.35);">
+  শিক্ষককে প্রশ্ন করুন
+</button>
+
+<div id="udbhobDoubtModal" style="display:none;position:fixed;right:20px;bottom:76px;width:min(400px,calc(100vw - 32px));max-height:78vh;overflow:auto;z-index:1000;background:#121b2e;color:#f1f5f9;border:1px solid #2a3c5c;border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong>UDBHOB শিক্ষক ডেস্ক</strong>
+    <button id="closeDoubtModal" type="button" style="background:none;border:0;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+  </div>
+
+  <label for="teacherSelect" style="font-size:12px;color:#94a3b8;">শিক্ষক নির্বাচন করুন</label>
+  <select id="teacherSelect" style="width:100%;padding:8px 10px;margin:4px 0 10px;border-radius:10px;border:1px solid #2a3c5c;background:#0b1120;color:#f1f5f9;">
+    <option value="Md. Hussain Kabir">Md. Hussain Kabir (Physics & Math)</option>
+    <option value="Khair Uzzaman">Khair Uzzaman (Physics)</option>
+    <option value="Saif Hossain Rifat">Saif Hossain Rifat (Physics)</option>
+  </select>
+
+  <textarea id="doubtInput" rows="3" placeholder="প্রশ্ন লিখুন অথবা নিচে অঙ্কের ছবি/ফাইল দিন..." style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a3c5c;background:#0b1120;color:#f1f5f9;resize:vertical;"></textarea>
+
+  <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <label for="doubtFileInput" style="padding:7px 11px;border-radius:9px;border:1px dashed #38bdf8;background:#0b1120;color:#38bdf8;font-size:12px;font-weight:700;cursor:pointer;">
+      📎 ছবি / ফাইল যোগ করুন
+    </label>
+    <input type="file" id="doubtFileInput" accept="image/*,.pdf,.txt" style="display:none;" />
+    <span id="doubtFilePreview" style="font-size:12px;color:#cbd5e1;"></span>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:10px;">
+    <button id="sendDoubtBtn" type="button" style="flex:1;padding:9px 12px;border-radius:10px;border:0;background:#1d75e8;color:#fff;font-weight:700;cursor:pointer;">পাঠিয়ে দিন</button>
+    <button id="notifyPermBtn" type="button" style="padding:9px 10px;border-radius:10px;border:1px solid #2a3c5c;background:#1c2942;color:#e2e8f0;font-size:12px;cursor:pointer;">Popup অন</button>
+  </div>
+
+  <div id="doubtThread" style="margin-top:14px;display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
+<script src="teacher-doubt.js"></script>
 <script>
+let artCounter = 0;
 function artSVG(kind, c1, c2) {
+  const gradId = `g_${kind}_${++artCounter}`;
   const shapes = {
     ruler: `<rect x="42" y="68" width="216" height="26" rx="5" fill="#fff" opacity="0.92"/><path d="M62 68v12M86 68v8M110 68v12M134 68v8M158 68v12M182 68v8M206 68v12M230 68v8" stroke="#0f172a" stroke-width="2.5"/><circle cx="158" cy="112" r="14" fill="#fff" opacity="0.85"/>`,
     vector: `<line x1="55" y1="115" x2="225" y2="42" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polygon points="236,37 205,40 220,62" fill="#fff"/><line x1="55" y1="115" x2="225" y2="115" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0.7"/>`,
@@ -370,8 +374,8 @@ function artSVG(kind, c1, c2) {
     ecg: `<polyline points="30,90 80,90 102,72 118,116 138,26 158,132 176,82 204,82 270,82" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`
   };
   return `<svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="g_${kind}_${c1.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="300" height="160" fill="url(#g_${kind}_${c1.slice(1)})"/>
+    <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="300" height="160" fill="url(#${gradId})"/>
     <circle cx="255" cy="24" r="58" fill="#fff" opacity="0.08"/>
     ${shapes[kind] || shapes.wave}
   </svg>`;
@@ -428,6 +432,7 @@ let selectedCh = 0, lang = "bn", activeSim = null, animId = null;
 const chipsEl = document.getElementById("chapterChips");
 CHAPTER_NAMES.forEach((name, idx) => {
   const b = document.createElement("button");
+  b.type = "button";
   b.className = "chip" + (idx === 0 ? " active" : "");
   b.textContent = name;
   b.onclick = () => {
@@ -561,8 +566,8 @@ function runBuiltin(id) {
       <div class="ctrl-row"><label>ভার্নিয়ার (V) <span id="vV">${V}</span></label><input type="range" id="sV" min="0" max="9" step="1" value="${V}"></div>
       <div class="ctrl-row"><label>উচ্চতা (h) <span id="vH">${h.toFixed(1)} cm</span></label><input type="range" id="sH" min="1" max="15" step="0.5" value="${h}"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" id="vZero">Zero Check</button>
-        <button class="btn" id="vRand">নতুন সিলিন্ডার</button>
+        <button class="btn" type="button" id="vZero">Zero Check</button>
+        <button class="btn" type="button" id="vRand">নতুন সিলিন্ডার</button>
       </div>
       <div class="readout" id="vOut"></div>`;
 
@@ -593,13 +598,11 @@ function runBuiltin(id) {
         }
       }
 
-      // Fixed & movable jaws
       ctx.fillStyle = "#64748b";
       ctx.fillRect(45, 164, 20, 102);
       ctx.fillStyle = "#38bdf8";
       ctx.fillRect(jx, 164, 20, 102);
 
-      // Vernier scale
       ctx.fillStyle = "#0284c7";
       ctx.fillRect(jx, 78, 92, 32);
       for (let v = 0; v < 10; v++) {
@@ -611,7 +614,6 @@ function runBuiltin(id) {
       }
       ctx.lineWidth = 1;
 
-      // Cylinder between jaws
       ctx.fillStyle = "#f59e0b";
       ctx.fillRect(65, 186, Math.max(2, jx - 65), 56);
       ctx.fillStyle = "#e2e8f0";
@@ -653,8 +655,8 @@ function runBuiltin(id) {
       <div class="ctrl-row"><label>রৈখিক স্কেল (L) <span id="sLv">${L.toFixed(1)} mm</span></label><input type="range" id="sL" min="0" max="10" step="0.5" value="${L}"></div>
       <div class="ctrl-row"><label>বৃত্তাকার স্কেল (C) <span id="sCv">${C}</span></label><input type="range" id="sC" min="0" max="99" step="1" value="${C}"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" id="scZero">Zero Check</button>
-        <button class="btn" id="scRand">নতুন তার</button>
+        <button class="btn" type="button" id="scZero">Zero Check</button>
+        <button class="btn" type="button" id="scRand">নতুন তার</button>
       </div>
       <div class="readout" id="scOut"></div>`;
 
@@ -671,15 +673,12 @@ function runBuiltin(id) {
       const wireH = Math.max(10, Math.min(130, D * 12));
       const spindleX = 245 + D * 10;
 
-      // Anvil & frame
       ctx.fillStyle = "#475569"; ctx.fillRect(75, 130, 170, 88);
       ctx.fillStyle = "#f59e0b"; ctx.fillRect(140, 174 - wireH / 2, 105, wireH);
 
-      // Spindle & thimble
       ctx.fillStyle = "#334155"; ctx.fillRect(spindleX, 152, 155, 44);
       ctx.fillStyle = "#38bdf8"; ctx.fillRect(spindleX + 145, 102, 92, 144);
 
-      // Datum line & circular divisions
       ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(245, 174); ctx.lineTo(spindleX + 237, 174); ctx.stroke();
       ctx.lineWidth = 1;
@@ -721,10 +720,10 @@ function runBuiltin(id) {
     ctrl.innerHTML = `
       <div class="ctrl-row"><label>ব্যবধান (T) <span id="tEv">${T.toFixed(2)} s</span></label><input type="range" id="sTe" min="0.4" max="1.5" step="0.05" value="${T}"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" id="ecgToggle">Pause</button>
-        <button class="btn" id="ecgNormal">Normal</button>
-        <button class="btn" id="ecgFast">Tachycardia</button>
-        <button class="btn" id="ecgSlow">Bradycardia</button>
+        <button class="btn" type="button" id="ecgToggle">Pause</button>
+        <button class="btn" type="button" id="ecgNormal">Normal</button>
+        <button class="btn" type="button" id="ecgFast">Tachycardia</button>
+        <button class="btn" type="button" id="ecgSlow">Bradycardia</button>
       </div>
       <div class="readout" id="ecOut"></div>`;
 
@@ -787,22 +786,18 @@ function runBuiltin(id) {
       const dCm = ((1540 * (tMs / 1000)) / 2) * 100;
       const targetY = Math.min(285, 96 + dCm * 9.5);
 
-      // Tissue layers
       ctx.fillStyle = "rgba(14,165,233,0.16)"; ctx.fillRect(90, 74, 460, 75);
       ctx.fillStyle = "rgba(245,158,11,0.16)"; ctx.fillRect(90, 149, 460, 165);
 
-      // Probe
       ctx.fillStyle = "#38bdf8"; ctx.fillRect(265, 38, 110, 36);
       ctx.fillStyle = "#0b1120"; ctx.font = "bold 13px sans-serif"; ctx.fillText("প্রোব", 304, 61);
 
-      // Animated echo wave
       const travel = (pulse % 1) * (targetY - 74);
       const waveY = pulse % 1 < 0.5 ? 74 + travel * 2 : targetY - (pulse % 1 - 0.5) * (targetY - 74) * 2;
       ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(230, waveY); ctx.lineTo(410, waveY); ctx.stroke();
       ctx.lineWidth = 1;
 
-      // Target organ
       ctx.fillStyle = "#22c55e";
       ctx.beginPath(); ctx.arc(320, targetY, 22, 0, Math.PI * 2); ctx.fill();
 
