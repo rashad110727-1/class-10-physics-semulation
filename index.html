@@ -248,10 +248,44 @@
   }
 </style>
 </head>
-<body>
+<!-- UDBHOB Ask Teacher Widget -->
+<div id="udbhobDoubtFab" style="position:fixed;right:20px;bottom:20px;z-index:999;background:#1d75e8;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(29,117,232,.35);">
+  শিক্ষককে প্রশ্ন করুন
+</div>
 
-<header>
-  <div class="brand" id="homeBrand">
+<div id="udbhobDoubtModal" style="display:none;position:fixed;right:20px;bottom:76px;width:min(400px,calc(100vw - 32px));max-height:78vh;overflow:auto;z-index:1000;background:#121b2e;color:#f1f5f9;border:1px solid #2a3c5c;border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong>UDBHOB শিক্ষক ডেস্ক</strong>
+    <button id="closeDoubtModal" style="background:none;border:0;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+  </div>
+
+  <label style="font-size:12px;color:#94a3b8;">শিক্ষক নির্বাচন করুন</label>
+  <select id="teacherSelect" style="width:100%;padding:8px 10px;margin:4px 0 10px;border-radius:10px;border:1px solid #2a3c5c;background:#0b1120;color:#f1f5f9;">
+    <option value="Md. Hussain Kabir">Md. Hussain Kabir (Physics & Math)</option>
+    <option value="Khair Uzzaman">Khair Uzzaman (Physics)</option>
+    <option value="Saif Hossain Rifat">Saif Hossain Rifat (Physics)</option>
+  </select>
+
+  <textarea id="doubtInput" rows="3" placeholder="প্রশ্ন লিখুন অথবা নিচে অঙ্কের ছবি/ফাইল দিন..." style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a3c5c;background:#0b1120;color:#f1f5f9;resize:vertical;"></textarea>
+
+  <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <label for="doubtFileInput" style="padding:7px 11px;border-radius:9px;border:1px dashed #38bdf8;background:#0b1120;color:#38bdf8;font-size:12px;font-weight:700;cursor:pointer;">
+      📎 ছবি / ফাইল যোগ করুন
+    </label>
+    <input type="file" id="doubtFileInput" accept="image/*,.pdf,.txt" style="display:none;" />
+    <span id="doubtFilePreview" style="font-size:12px;color:#cbd5e1;"></span>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:10px;">
+    <button id="sendDoubtBtn" style="flex:1;padding:9px 12px;border-radius:10px;border:0;background:#1d75e8;color:#fff;font-weight:700;cursor:pointer;">পাঠিয়ে দিন</button>
+    <button id="notifyPermBtn" style="padding:9px 10px;border-radius:10px;border:1px solid #2a3c5c;background:#1c2942;color:#e2e8f0;font-size:12px;cursor:pointer;">Popup অন</button>
+  </div>
+
+  <div id="doubtThread" style="margin-top:14px;display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
+<script src="teacher-doubt.js"></script>
+
     <!-- UDBHOB Vector Logo -->
     <svg width="42" height="42" viewBox="0 0 120 120" aria-label="UDBHOB Logo">
       <path d="M24 38 C24 26, 42 26, 42 40 L42 64 C42 78, 56 84, 72 80 L94 74 C104 71, 108 88, 95 94 L66 102 C38 108, 24 91, 24 66 Z" fill="#1d75e8"/>
