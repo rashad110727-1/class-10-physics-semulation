@@ -12,7 +12,7 @@ const ALLOWED_IMAGE_MIMES = new Set([
 
 const MAX_BASE64_CHARS = 6_000_000; // ~4.5MB approximate decoded size
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -119,4 +119,4 @@ export default async function handler(req, res) {
     }
     return res.status(500).json({ error: err?.message || "Internal server error" });
   }
-}
+};
