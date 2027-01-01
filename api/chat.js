@@ -10,6 +10,8 @@ const ALLOWED_IMAGE_MIMES = new Set([
   "image/gif"
 ]);
 
+const MAX_BASE64_CHARS = 6_000_000; // ~4.5MB approximate decoded size
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -28,8 +30,13 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Prompt or image is required" });
     }
 
-    if (imageBase64 && (!imageMime || !ALLOWED_IMAGE_MIMES.has(imageMime))) {
-      return res.status(400).json({ error: "Unsupported image format" });
+    if (imageBase64) {
+      if (typeof imageBase64 !== "string" || imageBase64.length > MAX_BASE64_CHARS) {
+        return res.status(413).json({ error: "Image is too large" });
+      }
+      if (!imageMime || !ALLOWED_IMAGE_MIMES.has(imageMime)) {
+        return res.status(400).json({ error: "Unsupported image format" });
+      }
     }
 
     const teacherName = typeof persona === "string" && persona.trim()
@@ -107,7 +114,7 @@ export default async function handler(req, res) {
 
     return res.status(lastStatus).json({ error: lastError });
   } catch (err) {
-    if (err?.name === "TimeoutError") {
+    if (err?.name === "TimeoutError" || err?.name === "AbortError") {
       return res.status(504).json({ error: "Upstream request timed out" });
     }
     return res.status(500).json({ error: err?.message || "Internal server error" });
